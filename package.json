@@ -1,6 +1,6 @@
 {
   "name": "@chrono-meter/wp-zip-package",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Create a distributable zip archive of a WordPress plugin or theme, respecting `.distignore` or `.gitignore`.",
   "type": "module",
   "main": "./dist/index.mjs",
@@ -23,5 +23,17 @@
   "devDependencies": {
     "webpack": "5.99.9",
     "webpack-cli": "6.0.1"
-  }
+  },
+	"publishConfig": {
+		"access": "public"
+	},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chrono-meter/wp-zip-package.git"
+  },
+  "keywords": [
+    "wordpress",
+    "zip",
+    "gitignore"
+  ]
 }

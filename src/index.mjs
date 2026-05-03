@@ -6,6 +6,7 @@ import AdmZip from 'adm-zip'
 
 import { exists, isDirectory } from './fs-helper.js'
 import { collectFiles } from './gitignore-helper.js'
+import { inferPluginMetaFromSourceDirectory } from './meta-inference.js'
 
 
 const parsed = parseArgs({
@@ -31,33 +32,38 @@ if (!await isDirectory(sourceDirectory)) {
     throw new Error(`--source-directory must point to a directory: ${sourceDirectory}`)
 }
 
-// Parse "package.json".
-let inferredOutputPath = null
-let packageJson
 
-try {
-    packageJson = JSON.parse(await readFile(path.join(sourceDirectory, 'package.json'), 'utf8'))
-} catch (error) {
-    if (error?.code !== 'ENOENT') {
-        throw error
-    }
-}
+//
+// Try to infer slug and version from source directory (looking for plugin entry point PHP file, package.json or composer.json)
+//
+const inferredMeta = await inferPluginMetaFromSourceDirectory(sourceDirectory)
 
-if (packageJson?.name && packageJson?.version) {
-    inferredOutputPath = `${packageJson.name}-${packageJson.version}.zip`
-}
 
+//
+// Determine slug
+//
 let slug = args.slug
 
 if (!slug) {
-    if (packageJson?.name) {
-        slug = packageJson.name
-        console.info(`[inferred] --slug not provided, inferred slug from package.json name: ${slug}`)
+    if (inferredMeta?.slug) {
+        slug = inferredMeta.slug
+        console.info(`[inferred] --slug not provided, inferred slug from source directory: ${slug}`)
+
     } else {
         // Pick from source directory name as fallback
         slug = path.basename(sourceDirectory)
-        console.info(`[fallback] --slug not provided and could not infer from package.json, using source directory name as slug: ${slug}`)
+        console.info(`[fallback] --slug not provided and could not infer from source directory, using source directory name as slug: ${slug}`)
     }
+}
+
+
+//
+// Determine output file name
+//
+let inferredOutputPath = null
+
+if (inferredMeta?.slug && inferredMeta?.version) {
+    inferredOutputPath = `${inferredMeta.slug}-${inferredMeta.version}.zip`
 }
 
 let outputPath = path.resolve(args.output ?? '')
@@ -66,7 +72,7 @@ if (await exists(outputPath)) {
     // If directory, append inferred file name
     if (await isDirectory(outputPath)) {
         if (!inferredOutputPath) {
-            throw new Error('Wrong environment: directory provided but could not infer output file name from package.json')
+            throw new Error('Wrong environment: directory provided but could not infer output file name from source directory')
         }
 
         console.info(`[inferred] --output ${outputPath} is a directory, appending inferred file name: ${inferredOutputPath}`)
@@ -80,14 +86,17 @@ if (await exists(outputPath)) {
         outputPath = path.join(outputPath, inferredOutputPath)
     } else {
         outputPath = path.join(sourceDirectory, inferredOutputPath)
-        console.info(`[inferred] --output not provided, inferred output path from package.json: ${outputPath}`)
+        console.info(`[inferred] --output not provided, inferred output path from source directory: ${outputPath}`)
     }
 
 } else if (!outputPath) {
     throw new Error('Missing required argument: --output')
 }
 
+
+//
 // Check outputPath exists and handle according to --force
+//
 if (await exists(outputPath)) {
     if (!args.force) {
         throw new Error(`Output file already exists: ${outputPath} (use --force to overwrite)`)
@@ -96,9 +105,14 @@ if (await exists(outputPath)) {
     }
 }
 
+
 console.debug('[archive] source directory', sourceDirectory)
 console.debug('[archive] output', outputPath)
 
+
+//
+// Create ZIP archive
+//
 const zip = new AdmZip()
 
 let numberOfFiles = 0

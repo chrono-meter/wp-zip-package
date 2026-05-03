@@ -1,6 +1,6 @@
 # @chrono-meter/wp-zip-package
 
-Create a distributable zip archive of a WordPress plugin or theme, respecting `.distignore` or `.gitignore`.
+Create a distributable zip archive of a WordPress plugin or theme, respecting `.distignore` or `.gitignore`. The package automatically infers plugin or theme metadata, such as slug and version.
 
 
 ## Usage
@@ -49,8 +49,6 @@ npx @chrono-meter/wp-zip-package --source-directory ./my-plugin --slug my-plugin
 **`package.json` example:**
 ```json
 {
-    "name": "my-plugin",
-    "version": "1.0.0",
     "scripts": {
         "zip-release": "pnpx @chrono-meter/wp-zip-package --source-directory=./ --output=./release/"
     }
