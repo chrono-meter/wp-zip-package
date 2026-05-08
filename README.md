@@ -17,14 +17,14 @@ pnpx @chrono-meter/wp-zip-package --source-directory <path> [options]
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `--source-directory` | string | **Yes** | Path to the plugin or theme directory to archive. |
-| `--output` | string | No | Path to the output `.zip` file, or a directory to place it in. If omitted, inferred as `<name>-<version>.zip` beside the source directory using `package.json`. |
-| `--slug` | string | No | The top-level directory name inside the zip. Inferred from `package.json` `name`, or the source directory name as a fallback. |
+| `--output` | string | No | Path to the output `.zip` file, or a directory to place it in. If omitted, inferred as `<name>-<version>.zip` beside the source codes. |
+| `--slug` | string | No | The top-level directory name inside the zip. Inferred from source codes, or the source directory name as a fallback. |
 | `--force` | true | No | Overwrite the output file if it already exists. |
 
 
 ## Examples
 
-**Basic — output path inferred from `package.json`:**
+**Basic — output path inferred from source codes:**
 ```sh
 npx @chrono-meter/wp-zip-package --source-directory ./my-plugin
 # → ./my-plugin/my-plugin-1.0.0.zip
